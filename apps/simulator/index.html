@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>展厅助手 · 演示控制台</title>
+<style>
+body{background:#101c20;color:#f1f8f5;font:17px/1.6 system-ui;margin:12vh auto;padding:0 6%;max-width:630px}
+small,output{color:#8aebc0}h1{margin:8px 0}p{color:#b4c9c7}
+button{display:block;width:100%;text-align:left;padding:20px;margin:14px 0;color:inherit;background:#1b3036;border:1px solid #345057;border-radius:12px;font:inherit;cursor:pointer}
+button:hover,button:focus{border-color:#8aebc0}span{float:right;color:#8aebc0}
+</style>
+<small>SALES COPILOT　 /　 模拟数据</small>
+<h1>展厅接待演示</h1>
+<p>打开 AIUI 预览，等卡片显示「已连接」，再选择场景。</p>
+<button data-path="/arrival">01　张先生再次到店<span>推送 →</span></button>
+<button data-path="/policy">02　咨询购车优惠<span>推送 →</span></button>
+<button data-path="/competitor">03　比较 YU7 配置<span>推送 →</span></button>
+<output aria-live="polite">等待操作</output>
+<script>
+const out = document.querySelector('output');
+for (const button of document.querySelectorAll('button')) {
+  button.onclick = async () => {
+    try {
+      const res = await fetch(button.dataset.path,{method:'POST',headers:{'X-Demo':'1'}});
+      if (!res.ok) throw Error();
+      const {sent,index} = await res.json();
+      out.value = sent ? '场景 '+(index+1)+' 已发往 '+sent+' 个连接，请核对预览' : '没有连接，请重新打开 AIUI 预览';
+    } catch { out.value = '发送失败，请检查本地服务'; }
+  };
+}
+</script>
+</html>

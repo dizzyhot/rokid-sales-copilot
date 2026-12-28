@@ -1,0 +1,15 @@
+{
+  "name": "rokid-sales-copilot",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node apps/server/index.ts",
+    "test": "node --test tests/*.mjs"
+  },
+  "dependencies": {
+    "ws": "8.23.4"
+  }
+}
