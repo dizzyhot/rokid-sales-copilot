@@ -55,3 +55,15 @@ test('panel sends all three events to the actual page script', {timeout:5000}, a
   await closed;
   assert.equal((await (await post(routes[0])).json()).sent,0);
 });
+
+test('Studio temple tap advances exactly once per GlobalHook / Enter pair',async () => {
+  const page = await load(1);
+  for (const i of [0,1,2]) {
+    page.onKeyUp({code:'GlobalHook'});
+    assert.equal(page.data.index,i);
+    let prevented = false;
+    page.onKeyUp({code:'Enter',preventDefault(){ prevented = true; }});
+    assert.ok(prevented);
+    assert.equal(page.data.index,(i+1)%3);
+  }
+});

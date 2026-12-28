@@ -4,9 +4,15 @@ Rokid Glasses 展厅助手 · AIUI 0.21.0 沉浸式演示。使用虚构数据�
 
 ## 先看卡片
 
-在 AIUI Studio 选择 GitHub 导入，仓库为 https://github.com/dizzyhot/rokid-sales-copilot ，分支 main，目录选 `apps/aiui`。若 Studio 无法读取私有仓库，请克隆后选择本地导入，选中含 app.json 的 apps/aiui 文件夹，无需公开仓库。
+在 [AIUI Studio](https://aiui.rokid.com/) 点击「新建智能体 → GitHub 导入」，粘贴完整子目录地址。
 
-打开「真机模拟 → 效果预览」。默认显示张先生到店，点击「下一张」依次查看模拟优惠、竞品沟通，再回到客户卡。未启动后台时显示「离线」属预期行为。
+```text
+https://github.com/dizzyhot/rokid-sales-copilot/tree/main/apps/aiui
+```
+
+在「代码」页确认根目录有 app.json 和 pages。若提示「请先创建Agent的项目文件」，请检查是否打开了空草稿。若无法读取私有仓库，可克隆后在本地浏览器导入 apps/aiui 文件夹，无需公开仓库。
+
+在 Studio 1.4.0 打开「模拟调试」，点击「选择页面」右侧、下载图标旁的圆形播放按钮「直接运行智能体」。看到张先生后，用右侧「镜腿操作 → 单击」依次切换到模拟优惠、竞品沟通并回到客户卡。未启动后台时显示「离线」属预期行为。GitHub 导入是快照，已有草稿不会自动跟进仓库更改。
 
 ## 再测电脑推送
 

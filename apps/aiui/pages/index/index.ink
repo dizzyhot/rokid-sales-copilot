@@ -14,6 +14,12 @@ export default {
   next() {
     this.showCard((this.data.index + 1) % cards.length);
   },
+  onKeyUp(event) {
+    console.log('Sales Copilot key:', event.code);
+    if (event.code !== 'Enter') return;
+    event.preventDefault();
+    this.next();
+  },
   onShow() {
     if (this.socket) return;
     this.setData({ status: '连接中' });
