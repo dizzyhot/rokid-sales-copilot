@@ -1,1 +1,5 @@
-{"pages":["pages/index/index"],"window":{"navigationBarTitleText":"展厅助手"}}
+{
+  "pages": ["pages/index/index"],
+  "permissions": ["RECORD_AUDIO", "INTERNET"],
+  "window": {"navigationBarTitleText": "展厅助手"}
+}

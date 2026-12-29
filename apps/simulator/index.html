@@ -2,30 +2,54 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>展厅助手 · 演示控制台</title>
+<title>展厅助手 · 接待演示</title>
 <style>
-body{background:#101c20;color:#f1f8f5;font:17px/1.6 system-ui;margin:12vh auto;padding:0 6%;max-width:630px}
-small,output{color:#8aebc0}h1{margin:8px 0}p{color:#b4c9c7}
-button{display:block;width:100%;text-align:left;padding:20px;margin:14px 0;color:inherit;background:#1b3036;border:1px solid #345057;border-radius:12px;font:inherit;cursor:pointer}
-button:hover,button:focus{border-color:#8aebc0}span{float:right;color:#8aebc0}
+*{box-sizing:border-box}
+body{background:#0d191b;color:#edf8f5;font:16px/1.6 system-ui;margin:7vh auto;padding:0 5%;max-width:780px}
+small,output,b{color:#8aebc0}h1{margin:6px 0}p,label{color:#b4c9c7}
+section{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin:24px 0}
+input,button{display:block;width:100%;font:inherit;color:inherit;border:1px solid #345057;border-radius:10px}
+input{background:#101f24;margin-top:6px;padding:12px;min-width:0}
+button{display:flex;gap:18px;text-align:left;padding:20px;margin:12px 0;background:#192e33;cursor:pointer}
+button:hover,button:focus,input:focus{border-color:#8aebc0}span{margin-left:auto;color:#8aebc0}
+output{display:block;margin:18px 0}button:disabled{opacity:.6}
+@media(max-width:520px){section{grid-template-columns:1fr}button{padding:14px;gap:9px}span{font-size:0}span:after{content:'→';font-size:16px}}
 </style>
 <small>SALES COPILOT　 /　 模拟数据</small>
 <h1>展厅接待演示</h1>
-<p>打开 AIUI 预览，等卡片显示「已连接」，再选择场景。</p>
-<button data-path="/arrival">01　张先生再次到店<span>推送 →</span></button>
-<button data-path="/policy">02　咨询购车优惠<span>推送 →</span></button>
-<button data-path="/competitor">03　比较 YU7 配置<span>推送 →</span></button>
+<p>输入控制令牌和眼镜首行的配对码。重新连接后，请更新配对码。</p>
+<section>
+<label>控制令牌<input type="password" autocomplete="off" id="secret" placeholder="仅用于本次控制" maxlength="64"></label>
+<label>配对码<input id="device" autocomplete="off" placeholder="8 位字符" maxlength="8"></label>
+</section>
+<button data-path="/arrival"><b>01</b>张先生再次到店<span>推送 →</span></button>
+<button data-path="/policy"><b>02</b>咨询购车优惠<span>推送 →</span></button>
+<button data-path="/competitor"><b>03</b>比较 YU7 配置<span>推送 →</span></button>
 <output aria-live="polite">等待操作</output>
+<small>回执表示页面已调用更新方法。往返时间不含屏幕绘制。</small>
 <script>
 const out = document.querySelector('output');
-for (const button of document.querySelectorAll('button')) {
+const buttons = document.querySelectorAll('button');
+for (const button of buttons) {
   button.onclick = async () => {
+    const token = document.querySelector('#secret').value.trim();
+    const device = document.querySelector('#device').value.trim().toLowerCase();
+    if (!/^[a-f0-9]{64}$/.test(token) || !/^[a-f0-9]{8}$/.test(device)) {
+      out.value = '请检查控制令牌和配对码格式';
+      return;
+    }
+    buttons.forEach(b=>b.disabled=true);
+    out.value = '等待眼镜回执…';
     try {
-      const res = await fetch(button.dataset.path,{method:'POST',headers:{'X-Demo':'1'}});
-      if (!res.ok) throw Error();
-      const {sent,index} = await res.json();
-      out.value = sent ? '场景 '+(index+1)+' 已发往 '+sent+' 个连接，请核对预览' : '没有连接，请重新打开 AIUI 预览';
-    } catch { out.value = '发送失败，请检查本地服务'; }
+      const res = await fetch(button.dataset.path,{method:'POST',headers:{Authorization:'Bearer '+token,'X-Device':device},signal:AbortSignal.timeout(6000)});
+      if (!res.ok) {
+        out.value = ({401:'控制令牌无效',409:'设备离线或配对码已变化',429:'操作过快，请稍后重试',504:'未收到回执，请核对画面'})[res.status] || '请求失败 '+res.status;
+        return;
+      }
+      const {index,roundTripMs} = await res.json();
+      out.value = '场景 '+(index+1)+' 已确认 · 往返 '+roundTripMs+' ms';
+    } catch { out.value = '连接失败，请检查服务'; }
+    finally { buttons.forEach(b=>b.disabled=false); }
   };
 }
 </script>

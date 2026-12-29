@@ -1,0 +1,10 @@
+*
+!package.json
+!package-lock.json
+!apps/
+apps/*
+!apps/server/
+!apps/simulator/
+!scripts/
+scripts/*
+!scripts/smoke.mjs
